@@ -20,7 +20,7 @@ The project is composed by two main pages and a series of components.
 
 * None
 
-## Link to repo [Here](https://github.com/Enb4rr/PG29_JulianR_JavaScriptWebFrameworks_A1)
+## Link to repo [Here](https://github.com/Enb4rr/PG29_JulianR_JavaScriptWebFrameworks_A2)
 
 
 
