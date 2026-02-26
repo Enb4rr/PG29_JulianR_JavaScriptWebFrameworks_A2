@@ -1,5 +1,7 @@
 <script setup lang="ts">
-  const year = new Date().getFullYear()
+import { useUserStore } from '@/stores/userStore'
+const year = new Date().getFullYear()
+const userStore = useUserStore()
 </script>
 
 <template>
@@ -13,6 +15,14 @@
       <nav>
         <router-link class="router-button" to="/">Home</router-link>
         <router-link class="router-button" to="/contact">Contact</router-link>
+        <!-- Show this when the user IS logged in -->
+        <span class="user-badge" v-if="userStore.isLoggedIn">
+          👤 {{ userStore.username }}
+        </span>
+        <!-- Show this when the user is NOT logged in -->
+        <span class="user-badge guest" v-else>
+          👤 Guest
+        </span>
       </nav>
     </header>
     <main>
@@ -30,12 +40,14 @@
     min-height: 90vh;
     display: flex;
     flex-direction: column;
+    padding-bottom: 70px;
   }
   
   main {
     display: flex;
     flex-direction: column;
     justify-content: center;
+    overflow-y: auto;
   }
 
   .header {
@@ -61,6 +73,23 @@
     color: #444;
     background: #f6f6f6;
     border: 1px solid #e0e0e0;
+  }
+
+  .user-badge {
+    padding: 10px 10px;
+    margin: 5px 5px;
+    border-radius: 6px;
+    font-family: sans-serif;
+    font-size: 14px;
+    color: #444;
+    background: #eef6ee;
+    border: 1px solid #c3e0c3;
+  }
+
+  .user-badge.guest {
+    background: #f6f6f6;
+    border: 1px solid #e0e0e0;
+    color: #aaa;
   }
 
   .footer {

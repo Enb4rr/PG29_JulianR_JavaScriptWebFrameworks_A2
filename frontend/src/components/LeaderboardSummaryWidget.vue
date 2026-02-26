@@ -1,55 +1,42 @@
 <script setup lang="ts">
+import { onMounted } from "vue";
+import { useLeaderboardStore } from "@/stores/leaderboardStore";
 
-import { onMounted, ref } from "vue";
-
-type LeaderboardItem = { 
-  player: string; 
-  score: number; 
-}
-	
-const leaderboardData = ref<LeaderboardItem[]>([]);
-const errorMessage = ref(""); 
-	
-const url = '/api/leaderboard-summary';
-
-async function fetchLeaderboardData() {
-  try {
-    const response = await fetch(url)
-    
-    if (!response.ok) throw new Error(`Server Error ${response.status}`);
-    
-    leaderboardData.value = (await response.json()) as LeaderboardItem[];
-  }
-  catch (error: any) 
-  {
-    errorMessage.value = error?.message ?? "Unknown error";
-  }
-}
+const leaderboardStore = useLeaderboardStore();
 
 onMounted(() => {
-  fetchLeaderboardData();
-})
-
+  leaderboardStore.fetchLeaderboard();
+});
 </script>
 
 <template>
-	<div class="leaderboard-summary">
-    <h2>Leaderboard Summary</h2>
-    <table>
+  <div class="leaderboard-summary">
+    <h2>Leaderboard</h2>
+
+    <!-- Show only if is loading -->
+    <p v-if="leaderboardStore.isLoading" class="status">Loading...</p>
+    <!-- Show only if there is an error -->
+    <p v-else-if="leaderboardStore.errorMessage" class="error">
+      {{ leaderboardStore.errorMessage }}
+    </p>
+
+    <!-- Else, show the table content -->
+    <table v-else>
       <thead>
       <tr>
+        <th>#</th>
         <th>Player</th>
         <th>Score</th>
       </tr>
       </thead>
       <tbody>
-        <tr v-for="(item, index) in leaderboardData" :key="index">
-          <td>{{ item.player }}</td>
-          <td>{{ item.score }}</td>
-        </tr>
+      <tr v-for="(item, index) in leaderboardStore.entries" :key="item.id">
+        <td>{{ index + 1 }}</td>
+        <td>{{ item.player }}</td>
+        <td>{{ item.score }}</td>
+      </tr>
       </tbody>
     </table>
-    <p v-if="errorMessage" class="error{{ errorMessage }}"></p>
   </div>
 </template>
 

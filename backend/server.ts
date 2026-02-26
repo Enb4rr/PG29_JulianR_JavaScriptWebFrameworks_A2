@@ -7,7 +7,9 @@ import mysql from "mysql2/promise";
 // MongoDb imports
 import { connectMdb } from "./users_db_modules/users_db";
 import { disconnectMdb } from "./users_db_modules/users_db";
+import { User } from "./users_db_modules/models/User";
 import userRoutes from "./users_db_modules/routes/user";
+import { Contact } from "./contact_db_modules/Contact";
 
 dotenv.config();
 
@@ -17,6 +19,7 @@ const app = express();
 // Using app
 app.use(cors());
 app.use(express.json());
+app.use("/api/users", userRoutes);
 
 // --------------------------------------------------------- //
 // MONGODB USERS DATABASE
@@ -25,13 +28,58 @@ app.use(express.json());
 async function initUsersDb() {
     try {
         await connectMdb(process.env.MONGODB_URI);
-        const port = Number(process.env.MONGODB_URI);
-        app.listen(port, () => console.log(`Server started on port ${port}`));
+        console.log("MongoDB: Ready.");
     } catch (error) {
         console.error(error);
         process.exit(1);
     }
 }
+
+// GET USER
+app.get("/api/login", async (req, res) => {
+    const { email } = req.query;
+
+    if (!email || typeof email !== "string") {
+        res.status(400).json({ error: "Email is required" });
+        return;
+    }
+
+    try {
+        const user = await User.findOne({ email: email.trim() });
+
+        if (!user) {
+            res.status(404).json({ error: "User not found" });
+            return;
+        }
+
+        res.json({
+            userId: user.userId,
+            username: user.username,
+            email: user.email,
+        });
+    } catch (error) {
+        console.error("Login error:", error);
+        res.status(500).json({ error: "Failed to find user" });
+    }
+});
+
+// POST CONTACT
+app.post("/api/contact", async (req, res) => {
+    const { firstName, lastName, email, phone, message } = req.body;
+
+    if (!firstName || !email || !message) {
+        res.status(400).json({ error: "First name, email, and message are required." });
+        return;
+    }
+
+    try {
+        const newContact = await Contact.create({ firstName, lastName, email, phone, message });
+        res.status(201).json({ message: "Message sent!", contact: newContact });
+    } catch (error) {
+        console.error("Contact error:", error);
+        res.status(500).json({ error: "Failed to save contact message" });
+    }
+});
 
 // --------------------------------------------------------- //
 // MYSQL LEADERBOARD DATABASE
@@ -60,7 +108,7 @@ app.get("/api/ping", (req: Request, res: Response) => {
     res.json({ message: "OK" });
 });
 
-// GET
+// GET LEADERBOARD
 app.get("/api/leaderboard", async (req: Request, res: Response) => {
    try {
        const [rows] = await mysqlPool.execute(
@@ -73,7 +121,7 @@ app.get("/api/leaderboard", async (req: Request, res: Response) => {
    }
 });
 
-// POST
+// POST LEADERBOARD
 app.post("/api/leaderboard", async (req: Request, res: Response) => {
     
     // Checking post values
@@ -127,7 +175,7 @@ app.post("/api/leaderboard", async (req: Request, res: Response) => {
     }
 });
 
-// PUT
+// PUT LEADERBOARD
 app.put("/api/leaderboard", async (req: Request, res: Response) => {
     const { player } = req.params;
     const { score } = req.body;
@@ -163,7 +211,7 @@ app.put("/api/leaderboard", async (req: Request, res: Response) => {
     }
 });
 
-// DELETE
+// DELETE LEADERBOARD
 app.delete("/api/leaderboard", async (req: Request, res: Response) => {
     const { player } = req.params;
 
